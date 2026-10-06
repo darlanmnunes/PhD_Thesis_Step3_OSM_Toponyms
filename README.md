@@ -145,4 +145,4 @@ Code released under the [MIT Licence](LICENSE). OSM data © OpenStreetMap contri
 
 ## Citation
 
-Authors (2026). *Integrating Toponymic Databases: A Hybrid Approach for Enriching Official Data with Collaborative OpenStreetMap Toponyms and Street-Level Imagery*. Under review.
+Authors (2025). *Integrating Toponymic Databases: A Hybrid Approach for Enriching Official Data with Collaborative OpenStreetMap Toponyms and Street-Level Imagery*. Under review.
