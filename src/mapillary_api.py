@@ -83,12 +83,12 @@ def visualise_points_in_buffer(gdf, gdf_roi, output_path="map.html"):
     Visualises points within a buffer on a map using the Folium library.
 
     Args:
-        gdf (GeoDataFrame): The GeoDataFrame containing the points to be visualized.
+        gdf (GeoDataFrame): The GeoDataFrame containing the points to be visualised.
         gdf_roi (GeoDataFrame): The GeoDataFrame containing the buffers to be added to the map.
         output_path (str, optional): The path to save the map as an HTML file. Defaults to "map.html".
 
     Returns:
-        folium.Map: The Folium map object with the visualized points and buffers.
+        folium.Map: The Folium map object with the visualised points and buffers.
 
     Description:
         This function creates a map centred on the median point of the data. It adds the points of interest to the map as markers and the buffers as GeoJSON objects. 
@@ -346,7 +346,7 @@ def get_bounding_box(lon, lat, radius):
     """
 
 
-    # Convert radius from meters to degrees
+    # Convert radius from metres to degrees
     radius_deg = radius_to_degrees(radius, lat)
 
     point = Point(lon, lat)
