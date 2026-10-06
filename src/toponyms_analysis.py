@@ -25,7 +25,7 @@ from IPython.display import display
 from matplotlib.colors import LinearSegmentedColormap
 
 
-# Functions to visualize the spatial distribution os POIs 
+# Functions to visualise the spatial distribution of POIs
 def calculate_centroid(geometry):
     """
     Calculate the centroid of a given geometry.
@@ -51,7 +51,7 @@ def plot_filtered_data(gdf,centroid_coords):
         None
 
     Description:
-        This function initializes a map centered on the centroid of the filtered GeoDataFrame.
+        This function initialises a map centred on the centroid of the filtered GeoDataFrame.
         It adds the filtered GeoDataFrame as a GeoJSON layer to the map, with custom tooltips
         and styling.
 
@@ -67,7 +67,7 @@ def plot_filtered_data(gdf,centroid_coords):
     #add the filtered GeoDataFrame as a GeoJSON layer
     folium.GeoJson(
         gdf,
-        name='Casos Filtrados',
+        name='Filtered cases',
         tooltip=folium.GeoJsonTooltip(fields=['study_case', 'name']),
         style_function=lambda x: {'fillColor': '#8C8989', 'color': '#e31a1c', 'weight': 2}
     ).add_to(m)
@@ -151,7 +151,7 @@ def explode_cleaned_names(df):
     expanded_rows = []
 
     for _, row in df.iterrows():
-        osmId_formatado = row['osmId_formatado']
+        osm_id_fmt = row['osmId_formatado']
         name_osm = row['name_osm']
         geometry = row['geometry']
         cleaned_name_osm = row['cleaned_name_osm']
@@ -161,11 +161,11 @@ def explode_cleaned_names(df):
 
         # Create a row for each term
         for idx, term in enumerate(terms, start=1):
-            # Identificador: Exemplo 'case5.1', 'case5.2'...
-            subcase_id = f"{osmId_formatado}.{idx}"
+            # Identifier, e.g. 'case5.1', 'case5.2'...
+            subcase_id = f"{osm_id_fmt}.{idx}"
 
             expanded_rows.append({
-                "osmId_formatado": osmId_formatado,
+                "osmId_formatado": osm_id_fmt,
                 "subcase_id": subcase_id,
                 "name_osm": name_osm,  
                 "cleaned_name_osm": cleaned_name_osm,  
@@ -180,34 +180,34 @@ def explode_cleaned_names(df):
 
 def explode_cleaned_names2(gdf, id_col="osmId_formatado", cleaned_col="cleaned_name_osm"):
     """
-    Explode o DF/GDF em múltiplas linhas, uma por termo do 'cleaned_name_osm',
-    preservando TODAS as colunas originais e adicionando:
-      - 'cleaned_name_subterm' (cada termo)
+    Explodes the DF/GDF into multiple rows, one per term of 'cleaned_name_osm',
+    preserving ALL the original columns and adding:
+      - 'cleaned_name_subterm' (each term)
       - 'subcase_id' = f"{osmId_formatado}.{idx}"
 
-    Parâmetros
+    Parameters
     ----------
-    df : (Geo)DataFrame
-        Deve conter as colunas `id_col` (padrão: 'osmId_formatado') e `cleaned_col` (padrão: 'cleaned_name_osm').
+    gdf : (Geo)DataFrame
+        Must contain the columns `id_col` (default: 'osmId_formatado') and `cleaned_col` (default: 'cleaned_name_osm').
     id_col : str
-        Nome da coluna com o identificador base para o subcase_id.
+        Name of the column holding the base identifier for subcase_id.
     cleaned_col : str
-        Nome da coluna com o texto já limpo a ser explodido em termos.
+        Name of the column holding the cleaned text to be exploded into terms.
 
-    Retorno
+    Returns
     -------
     gdf_out : (Geo)DataFrame
-        Mesmo schema do df de entrada + colunas 'cleaned_name_subterm' e 'subcase_id'.
-        Mantém geometry e CRS se o input for GeoDataFrame.
+        Same schema as the input df + columns 'cleaned_name_subterm' and 'subcase_id'.
+        Keeps geometry and CRS if the input is a GeoDataFrame.
     """
     import numpy as np
     import pandas as pd
     import geopandas as gpd
 
     if id_col not in gdf.columns:
-        raise KeyError(f"Coluna obrigatória ausente: '{id_col}'")
+        raise KeyError(f"Missing required column: '{id_col}'")
     if cleaned_col not in gdf.columns:
-        raise KeyError(f"Coluna obrigatória ausente: '{cleaned_col}'")
+        raise KeyError(f"Missing required column: '{cleaned_col}'")
 
     is_geo = isinstance(gdf, gpd.GeoDataFrame)
     geom_col = gdf.geometry.name if is_geo else None
@@ -215,10 +215,10 @@ def explode_cleaned_names2(gdf, id_col="osmId_formatado", cleaned_col="cleaned_n
 
     tmp = gdf.copy()
 
-    # índice original para enumerar termos por linha original
+    # original index used to enumerate terms per original row
     tmp["_orig_idx"] = np.arange(len(tmp))
 
-    # normaliza e separa termos; linhas sem termos serão descartadas
+    # normalise and split terms; rows without terms are discarded
     cleaned = (
         tmp[cleaned_col]
         .astype(str)
@@ -228,23 +228,23 @@ def explode_cleaned_names2(gdf, id_col="osmId_formatado", cleaned_col="cleaned_n
     )
     tmp["__terms__"] = cleaned.str.split(" ")
 
-    # explode (uma linha por termo)
+    # explode (one row per term)
     exploded = tmp.explode("__terms__", ignore_index=False)
 
-    # remove termos vazios (quando cleaned_name_osm era vazio)
+    # remove empty terms (when cleaned_name_osm was empty)
     exploded = exploded[exploded["__terms__"].notna() & (exploded["__terms__"].str.len() > 0)]
 
-    # enumeração local por linha original
+    # local enumeration per original row
     exploded["_term_idx"] = exploded.groupby("_orig_idx").cumcount() + 1
 
-    # novas colunas
+    # new columns
     exploded["cleaned_name_subterm"] = exploded["__terms__"]
     exploded["subcase_id"] = exploded[id_col].astype(str) + "." + exploded["_term_idx"].astype(str)
 
-    # limpa auxiliares
+    # drop helper columns
     exploded = exploded.drop(columns=["__terms__", "_term_idx", "_orig_idx"])
 
-    # retorna no mesmo tipo do input
+    # return the same type as the input
     if is_geo:
         gdf_out = gpd.GeoDataFrame(exploded, geometry=geom_col, crs=crs_in)
     else:
@@ -379,10 +379,10 @@ def levenshtein_analysis2(df_text, gdf, text_column, study_case_column, case_col
     # Create a results DataFrame with calculated Levenshtein metrics and the additional 'Text_detect_sli' column
     result_df = pd.DataFrame(results, columns=[study_case_column, column_name, text_column, 'Text_detect_sli', 'levenshtein_distance', 'similarity_percentage'])
 
-    # Renomear coluna 'Case' para 'study_case' em df_text antes do merge
+    # Rename column 'Case' to 'study_case' in df_text before the merge
     df_text = df_text.rename(columns={case_column: study_case_column})
 
-    # Remover a coluna 'geometry' de gdf antes do merge para evitar duplicação
+    # Drop the 'geometry' column from gdf before the merge to avoid duplication
     gdf = gdf.drop(columns=['geometry'])
 
     # Merge result_df with original DataFrames to retain all metadata columns
@@ -393,7 +393,7 @@ def levenshtein_analysis2(df_text, gdf, text_column, study_case_column, case_col
 
 
 # Graphs from the levenshtein metrics
-# Função para plotar e salvar histogramas de similaridade
+# Function to plot and save similarity histograms
 def plot_similarity_histogram(df, title):
     """
     Plots a histogram of the 'similarity_percentage' column in the given DataFrame.
@@ -409,8 +409,8 @@ def plot_similarity_histogram(df, title):
     fig = plt.figure(figsize=(10, 6))
     plt.hist(df['similarity_percentage'], bins=20, edgecolor='black')
     plt.title(title)
-    plt.xlabel('Similaridade (%)')
-    plt.ylabel('Frequência')
+    plt.xlabel('Similarity (%)')
+    plt.ylabel('Frequency')
     plt.grid(True)
     plt.show()
     return fig
@@ -444,12 +444,12 @@ def plot_similarity_violin(df, title):
     plt.ylabel('Similarity (%)', fontsize=14)
     plt.xticks(rotation=45)
     
-    # Definir o limite inferior do eixo y para 0 e o máximo com base nos dados
+    # Set the lower y-axis limit to 0 and the maximum based on the data
     ymin = 0
     ymax = 100
-    plt.ylim(ymin, ymax + 10)  # Adiciona um pequeno padding no limite superior
+    plt.ylim(ymin, ymax + 10)  # Add a small padding to the upper limit
     
-    # Definir os steps do eixo y em 25%
+    # Set y-axis steps to 25%
     plt.gca().yaxis.set_major_locator(plt.MultipleLocator(25))
     
     plt.grid(True)
@@ -473,10 +473,10 @@ def plot_box(df, y_column, title):
 
     fig, ax = plt.subplots(figsize=(10, 6))
     
-    # Ordenar os casos
+    # Sort the cases
     df['study_case'] = pd.Categorical(df['study_case'], categories=sorted(df['study_case'].unique(), key=lambda x: int(x[4:])))
     
-    # Criar o box plot com contornos apenas
+    # Create the box plot with outlines only
     sns.boxplot(x='study_case', y=y_column, data=df, palette='colorblind', fliersize=0, ax=ax, 
                 boxprops=dict(facecolor='none'),
                 whiskerprops=dict(linestyle='--', color='gray'))
@@ -563,7 +563,7 @@ def plot_density_with_annotations(df, column_value, title):
     plt.show()
     return ax.get_figure()
 
-# Function to salve figures with 300 dpi
+# Function to save figures at 300 dpi
 def save_figure(fig, file_path, dpi=300):
 
     """
@@ -595,7 +595,7 @@ def calculate_wighted_score(df):
 
     df['weight'] = df['cleaned_name_subterm'].apply(len)
 
-    score_ponderado_df = (
+    weighted_score_df = (
         df.groupby('osmId_formatado')
         .apply(lambda x: pd.Series({
             'wighted_sum': (x['similarity_percentage'] * x['weight']).sum(),
@@ -604,31 +604,31 @@ def calculate_wighted_score(df):
         .reset_index()
     )
 
-    score_ponderado_df['wighted_score'] = (
-        score_ponderado_df['wighted_sum'] / score_ponderado_df['total_weight']
+    weighted_score_df['wighted_score'] = (
+        weighted_score_df['wighted_sum'] / weighted_score_df['total_weight']
     )
 
-    return score_ponderado_df[['osmId_formatado', 'wighted_score']]
+    return weighted_score_df[['osmId_formatado', 'wighted_score']]
 
 
 # ICTVAE
 def calculate_ictvae(df_levenshtein, min_similarity=0.0):
     """
-    Calcula a confiança por evidência acumulada com base no dataframe de resultados das métricas de Levenshtein.
-    Considera o número de subtermos detectados, a qualidade das similaridades e o peso pelo tamanho da palavra.
-    Agora inclui fator de cobertura baseado na detecção relevante de subtermos.
+    Computes the cumulative-evidence confidence from the Levenshtein metrics results dataframe.
+    Takes into account the number of detected subterms, the quality of the similarities and a weight given by word length.
+    It also includes a coverage factor based on the relevant detection of subterms.
 
     Args:
-        df_levenshtein (DataFrame): DataFrame contendo as colunas:
+        df_levenshtein (DataFrame): DataFrame containing the columns:
             - study_case
             - subcase_id
-            - name (nome completo)
-            - cleaned_name (topônimo OSM limpo)
-            - cleaned_name_subterm (subtermo do nome OSM)
+            - name (full name)
+            - cleaned_name (cleaned OSM toponym)
+            - cleaned_name_subterm (subterm of the OSM name)
             - similarity_percentage
 
     Returns:
-        DataFrame com as métricas de confiança por evidência acumulada para cada study_case.
+        DataFrame with the cumulative-evidence confidence metrics for each study_case.
     """
 
     # Step 1: Get the best similarity for each subterm
@@ -642,11 +642,11 @@ def calculate_ictvae(df_levenshtein, min_similarity=0.0):
     best_sim_subterm['weight'] = best_sim_subterm['cleaned_name_subterm'].apply(len)
 
     # Step 3: Define criteria for relevant subterm detection
-     # # Considers detected if there was any similarity value greater than zero or any value defined by min_similarity
+    # Considered detected if there was any similarity value greater than zero or any value defined by min_similarity
     best_sim_subterm['detected'] = best_sim_subterm['similarity_percentage'] > min_similarity
 
-    # Passo 4 - Agrupar por study_case para consolidar métricas
-    confianca_df = (
+    # Step 4: Group by study_case to consolidate the metrics
+    confidence_df = (
         best_sim_subterm.groupby('osmId_formatado')
         .apply(lambda x: pd.Series({
             'total_subterms_n': len(x),
@@ -658,14 +658,14 @@ def calculate_ictvae(df_levenshtein, min_similarity=0.0):
         .reset_index()
     )
 
-    # Step 5: Score final (ICTVAE)
-    confianca_df['ICTVAE'] = (
-        (confianca_df['sum_similarity_weight'] / confianca_df['total_weight']) *
-        confianca_df['coverage_ratio']
+    # Step 5: Final score (ICTVAE)
+    confidence_df['ICTVAE'] = (
+        (confidence_df['sum_similarity_weight'] / confidence_df['total_weight']) *
+        confidence_df['coverage_ratio']
     )
 
-    # Passo 6 - Organize the final dataframe
-    resultado_df = confianca_df[[
+    # Step 6: Organise the final dataframe
+    result_df = confidence_df[[
         'osmId_formatado',
         'total_subterms_n',
         'detected_subterms_D',
@@ -673,4 +673,4 @@ def calculate_ictvae(df_levenshtein, min_similarity=0.0):
         'ICTVAE'
     ]].copy()
 
-    return resultado_df
+    return result_df

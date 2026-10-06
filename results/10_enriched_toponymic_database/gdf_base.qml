@@ -146,8 +146,8 @@
   </elevation>
   <renderer-v2 referencescale="-1" enableorderby="0" attr=" &quot;validated&quot;  =   'True' " type="categorizedSymbol" symbollevels="0" forceraster="0">
     <categories>
-      <category symbol="0" label="Não validados" render="true" type="long" value="0"/>
-      <category symbol="1" label="Validados" render="true" type="long" value="1"/>
+      <category symbol="0" label="Not validated" render="true" type="long" value="0"/>
+      <category symbol="1" label="Validated" render="true" type="long" value="1"/>
       <category symbol="2" label="" render="true" type="string" value=""/>
     </categories>
     <symbols>

@@ -7,20 +7,20 @@ import geopandas as gpd
 def merge_geojson2gpkg(file_paths, output_path):
 
     """
-    Mescla múltiplos arquivos GeoJSON preservando atributos únicos por step, com prefixo e removendo colunas duplicadas.
-    Mantém apenas a primeira ocorrência de atributos com nomes idênticos entre steps.
+    Merges several GeoJSON files, keeping unique attributes per step (prefixed) and removing duplicated columns.
+    Only the first occurrence of attributes with identical names across steps is kept.
 
     Args:
-        file_paths (list): Lista de caminhos para os arquivos GeoJSON de entrada.
-        output_path (str): Caminho para o arquivo GeoPackage de saída.
+        file_paths (list): List of paths to the input GeoJSON files.
+        output_path (str): Path to the output GeoPackage file.
 
-    Funcionamento do Código:
+    Workflow:
 
-        1-Lê cada arquivo GeoJSON sequencialmente
-        2-Renomeia os atributos para evitar colisões de nomes
-        3-Mescla os atributos em um único GeoDataFrame
-        4-Garante que o CRS seja armazenado no arquivo final (default EPSG:4674, caso ausente)
-        5-Salva como GeoPackage
+        1-Reads each GeoJSON file sequentially
+        2-Renames the attributes to avoid name collisions
+        3-Merges the attributes into a single GeoDataFrame
+        4-Ensures the CRS is stored in the final file (default EPSG:4674, if missing)
+        5-Saves as GeoPackage
     """
 
     base_gdf = None
@@ -33,17 +33,17 @@ def merge_geojson2gpkg(file_paths, output_path):
     for i, file_path in enumerate(file_paths):
         gdf = gpd.read_file(file_path)
 
-        # CRS do primeiro arquivo
+        # CRS of the first file
         if base_gdf is None:
             base_gdf = gdf[[id_column, geometry_column]].copy()
             if 'POP10' in gdf.columns:
                 base_gdf['POP10'] = gdf['POP10']
             crs_ref = gdf.crs
 
-        # Nome do step a partir do nome do arquivo
+        # Step name taken from the file name
         step_name = os.path.splitext(os.path.basename(file_path))[0]
 
-        # Selecionar atributos variáveis
+        # Select variable attributes
         variable_cols = [col for col in gdf.columns if col not in fixed_columns + [geometry_column]]
 
         step_df = pd.DataFrame()
@@ -55,32 +55,32 @@ def merge_geojson2gpkg(file_paths, output_path):
                 step_df[f"{step_name}_{col}"] = gdf[col]
                 seen_attributes.add(attr_name)
 
-        # Mesclar com base_gdf
+        # Merge with base_gdf
         base_gdf = base_gdf.merge(step_df, on=id_column, how='left')
         steps_added.append(step_name)
 
-    # Garantir o CRS
+    # Ensure the CRS
     base_gdf.set_crs(crs_ref, inplace=True)
 
-    # Salvar como GeoPackage
+    # Save as GeoPackage
     if not output_path.endswith('.gpkg'):
         output_path += '.gpkg'
 
     base_gdf.to_file(output_path, driver='GPKG', layer='merged_grid')
 
-    print("Merge concluído!")
-    print(f"Arquivo salvo como GeoPackage em: {output_path}")
-    print(f"Steps processados: {steps_added}")
-    print(f"CRS mantido: {crs_ref}")
-    print(f"Total de células únicas: {len(base_gdf)}")
+    print("Merge completed!")
+    print(f"File saved as GeoPackage to: {output_path}")
+    print(f"Steps processed: {steps_added}")
+    print(f"CRS kept: {crs_ref}")
+    print(f"Total unique cells: {len(base_gdf)}")
 
     return base_gdf
 
 def merge_geojson2geojson(file_paths, output_path):
     """
-    Mescla múltiplos arquivos GeoJSON preservando atributos únicos por step, com prefixo e removendo colunas duplicadas.
-    Mantém apenas a primeira ocorrência de atributos com nomes idênticos entre steps.
-    Salva o resultado como GeoJSON.
+    Merges several GeoJSON files, keeping unique attributes per step (prefixed) and removing duplicated columns.
+    Only the first occurrence of attributes with identical names across steps is kept.
+    Saves the result as GeoJSON.
     """
     base_gdf = None
     seen_attributes = set()
@@ -92,17 +92,17 @@ def merge_geojson2geojson(file_paths, output_path):
     for i, file_path in enumerate(file_paths):
         gdf = gpd.read_file(file_path)
 
-        # CRS do primeiro arquivo
+        # CRS of the first file
         if base_gdf is None:
             base_gdf = gdf[[id_column, geometry_column]].copy()
             if 'POP10' in gdf.columns:
                 base_gdf['POP10'] = gdf['POP10']
             crs_ref = gdf.crs
 
-        # Nome do step a partir do nome do arquivo
+        # Step name taken from the file name
         step_name = os.path.splitext(os.path.basename(file_path))[0]
 
-        # Selecionar atributos variáveis
+        # Select variable attributes
         variable_cols = [col for col in gdf.columns if col not in fixed_columns + [geometry_column]]
 
         step_df = pd.DataFrame()
@@ -114,23 +114,23 @@ def merge_geojson2geojson(file_paths, output_path):
                 step_df[f"{step_name}_{col}"] = gdf[col]
                 seen_attributes.add(attr_name)
 
-        # Mesclar com base_gdf
+        # Merge with base_gdf
         base_gdf = base_gdf.merge(step_df, on=id_column, how='left')
         steps_added.append(step_name)
 
-    # Garantir o CRS
+    # Ensure the CRS
     base_gdf.set_crs(crs_ref, inplace=True)
 
-    # Salvar como GeoJSON
+    # Save as GeoJSON
     if not output_path.endswith('.geojson'):
         output_path += '.geojson'
 
     base_gdf.to_file(output_path, driver='GeoJSON')
 
-    print("Merge concluído!")
-    print(f"Arquivo salvo como GeoJSON em: {output_path}")
-    print(f"Steps processados: {steps_added}")
-    print(f"CRS mantido: {crs_ref}")
-    print(f"Total de células únicas: {len(base_gdf)}")
+    print("Merge completed!")
+    print(f"File saved as GeoJSON to: {output_path}")
+    print(f"Steps processed: {steps_added}")
+    print(f"CRS kept: {crs_ref}")
+    print(f"Total unique cells: {len(base_gdf)}")
 
     return base_gdf

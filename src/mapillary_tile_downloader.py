@@ -14,52 +14,52 @@ import time
 import json
 import os
 
-def ler_token_mapillary(caminho="configs/mapillary_token.txt"):
-    with open(caminho, 'r') as f:
+def read_mapillary_token(path="configs/mapillary_token.txt"):
+    with open(path, 'r') as f:
         return f.read().strip()
 
-def obter_tiles_para_bbox(bbox, zoom=14):
-    """Calcula tiles necessários para cobrir uma bbox com validação"""
-    # Se for uma lista de pontos, converter para bbox simples
+def get_tiles_for_bbox(bbox, zoom=14):
+    """Computes the tiles needed to cover a bbox, with validation"""
+    # If it is a list of points, convert it to a simple bbox
     if isinstance(bbox[0], (list, tuple)):
         all_lons = [coord[0] for coord in bbox]
         all_lats = [coord[1] for coord in bbox]
         bbox = [min(all_lons), min(all_lats), max(all_lons), max(all_lats)]
-    
+
     try:
         west, south, east, north = bbox
         return list(mercantile.tiles(west, south, east, north, zoom))
     except Exception as e:
-        print(f"Erro ao processar bbox {bbox}: {e}")
-        raise ValueError("Formato de bbox inválido. Esperado: [west, south, east, north]")
-    
+        print(f"Error processing bbox {bbox}: {e}")
+        raise ValueError("Invalid bbox format. Expected: [west, south, east, north]")
 
-def baixar_tile(z, x, y, token):
+
+def download_tile(z, x, y, token):
     url = f"https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}?access_token={token}"
     response = requests.get(url, timeout=30)
     response.raise_for_status()
     return response.content
 
-def converter_coordenadas_tile(x, y, z, coord, extent=4096):
-    """Conversão precisa de coordenadas vetoriais para EPSG:4326"""
-    # Normalizar coordenadas
+def convert_tile_coordinates(x, y, z, coord, extent=4096):
+    """Accurate conversion of vector tile coordinates to EPSG:4326"""
+    # Normalise coordinates
     u, v = coord
     u_norm = u / extent
     v_norm = v / extent
-    
-    # Obter os limites do tile
+
+    # Get the tile bounds
     bounds = mercantile.bounds(mercantile.Tile(x, y, z))
-    
-    # Calcular longitude/latitude
+
+    # Compute longitude/latitude
     lon = bounds.west + u_norm * (bounds.east - bounds.west)
     lat = bounds.south + v_norm * (bounds.north - bounds.south)
-    
+
     return lon, lat
 
-def converter_captured_at(valor):
-    """Conversão segura para evitar overflow e valores negativos"""
+def convert_captured_at(value):
+    """Safe conversion that avoids overflow and negative values"""
     try:
-        str_val = str(valor).strip()
+        str_val = str(value).strip()
         if str_val.replace('-', '').isdigit():
             num = int(str_val)
             return num if num > 0 else None
@@ -67,25 +67,25 @@ def converter_captured_at(valor):
     except:
         return None
 
-def processar_feature_ponto(feature, x, y, z):
-    """Processa apenas features do tipo ponto da camada 'image'"""
+def process_point_feature(feature, x, y, z):
+    """Processes only point features from the 'image' layer"""
     if feature['geometry']['type'] != 'Point':
         return None
-    
+
     props = feature['properties']
-    
-    # Verificar se é um ponto de imagem (não sequência)
+
+    # Check that it is an image point (not a sequence)
     if 'id' not in props:
         return None
-    
-    # Converter coordenadas
+
+    # Convert coordinates
     coords = feature['geometry']['coordinates']
-    lon, lat = converter_coordenadas_tile(x, y, z, coords)
-    
-    # Criar ponto com todas propriedades
-    #ponto = Point(lon, lat)
+    lon, lat = convert_tile_coordinates(x, y, z, coords)
+
+    # Create a point with all its properties
+    #point = Point(lon, lat)
     #feature_data = {
-    #    'geometry': ponto,
+    #    'geometry': point,
     #    'properties': props
     #}
 
@@ -93,7 +93,7 @@ def processar_feature_ponto(feature, x, y, z):
         'geometry': Point(lon, lat),
         'properties': {
             'image_id': props.get('id'),
-            'captured_at': converter_captured_at(props.get('captured_at')),
+            'captured_at': convert_captured_at(props.get('captured_at')),
             'compass_angle': props.get('compass_angle'),
             'creator_id': props.get('creator_id'),
             'sequence_id': props.get('sequence_id'),
@@ -105,126 +105,126 @@ def processar_feature_ponto(feature, x, y, z):
         }
     }
 
-def extrair_pontos_do_tile(tile_data, x, y, z):
+def extract_points_from_tile(tile_data, x, y, z):
     features = []
     try:
         decoded = mapbox_vector_tile.decode(tile_data)
-        
-        # Processar apenas a camada 'image' (pontos)
+
+        # Process only the 'image' layer (points)
         layer_data = decoded.get('image', None)
         if not layer_data:
             return features
-            
+
         for feature in layer_data['features']:
-            feature_data = processar_feature_ponto(feature, x, y, z)
+            feature_data = process_point_feature(feature, x, y, z)
             if feature_data:
                 features.append(feature_data)
-                
+
     except Exception as e:
-        print(f"Erro na decodificação do tile: {e}")
+        print(f"Error decoding tile: {e}")
     return features
 
-def corrigir_geometrias(gdf):
-    """Corrige geometrias inválidas e remove vazias"""
+def fix_geometries(gdf):
+    """Fixes invalid geometries and removes empty ones"""
     if gdf.empty:
         return gdf
-    
-    # Remover geometrias vazias
+
+    # Remove empty geometries
     gdf = gdf[~gdf.geometry.is_empty]
-    
-    # Corrigir geometrias inválidas
+
+    # Fix invalid geometries
     invalid_mask = ~gdf.geometry.is_valid
     if invalid_mask.any():
-        print(f"  → Corrigindo {invalid_mask.sum()} geometrias inválidas")
+        print(f"  → Fixing {invalid_mask.sum()} invalid geometries")
         gdf.loc[invalid_mask, 'geometry'] = gdf[invalid_mask].geometry.apply(make_valid)
-    
+
     return gdf
 
-def padronizar_schema(gdf):
-    """Garante colunas consistentes para todos os lotes"""
-    #colunas_esperadas = [
-    #    'image_id', 'captured_at', 'creator_id', 'sequence_id', 
+def standardise_schema(gdf):
+    """Ensures consistent columns across all batches"""
+    #expected_columns = [
+    #    'image_id', 'captured_at', 'creator_id', 'sequence_id',
     #    'is_pano', 'compass_angle', 'organization_id', 'tile_layer'
     #]
-    # Verificar se o GeoDataFrame já tem as colunas esperadas
-    #for col in colunas_esperadas:
+    # Check whether the GeoDataFrame already has the expected columns
+    #for col in expected_columns:
     #    if col not in gdf.columns:
     #        gdf[col] = None
-    #return gdf[['geometry'] + colunas_esperadas]
+    #return gdf[['geometry'] + expected_columns]
 
-    colunas_prioritarias = [
+    priority_columns = [
         'image_id', 'captured_at', 'compass_angle', 'creator_id',
         'sequence_id', 'is_pano', 'organization_id', 'geometry'
     ]
-    
-    # Adicionar colunas faltantes
-    for col in colunas_prioritarias:
+
+    # Add missing columns
+    for col in priority_columns:
         if col not in gdf.columns:
             gdf[col] = None
-    
-    # Ordenar colunas
-    outras_colunas = [c for c in gdf.columns if c not in colunas_prioritarias]
-    return gdf[colunas_prioritarias + outras_colunas]
 
-def processar_area_abrangente(bbox, token, zoom=14):
-    """Processa todos os tiles de uma área completa"""
-    tiles = obter_tiles_para_bbox(bbox, zoom)
-    todas_features = []
-    
-    print(f"Processando {len(tiles)} tiles para a área...")
-    
+    # Reorder columns
+    other_columns = [c for c in gdf.columns if c not in priority_columns]
+    return gdf[priority_columns + other_columns]
+
+def process_full_area(bbox, token, zoom=14):
+    """Processes every tile of a complete area"""
+    tiles = get_tiles_for_bbox(bbox, zoom)
+    all_features = []
+
+    print(f"Processing {len(tiles)} tiles for the area...")
+
     for i, tile in enumerate(tiles):
         try:
-            tile_data = baixar_tile(tile.z, tile.x, tile.y, token)
-            features = extrair_pontos_do_tile(tile_data, tile.x, tile.y, tile.z)
-            todas_features.extend(features)
-            
+            tile_data = download_tile(tile.z, tile.x, tile.y, token)
+            features = extract_points_from_tile(tile_data, tile.x, tile.y, tile.z)
+            all_features.extend(features)
+
             if (i + 1) % 10 == 0:
-                print(f"  → Processados {i+1}/{len(tiles)} tiles")
-                
+                print(f"  → Processed {i+1}/{len(tiles)} tiles")
+
         except Exception as e:
-            print(f"Erro no tile {tile.z}/{tile.x}/{tile.y}: {e}")
-    
-    if not todas_features:
+            print(f"Error in tile {tile.z}/{tile.x}/{tile.y}: {e}")
+
+    if not all_features:
         return gpd.GeoDataFrame()
-    
-    # Criar GeoDataFrame
+
+    # Create GeoDataFrame
     rows = []
-    for feat in todas_features:
+    for feat in all_features:
         row = feat['properties'].copy()
         row['geometry'] = feat['geometry']
         rows.append(row)
-    
+
     gdf = gpd.GeoDataFrame(rows, geometry='geometry', crs="EPSG:4326")
     return gdf
 
-def salvar_resultados(gdf, output_path):
-    """Salva todos os pontos em um único arquivo GPKG"""
+def save_results(gdf, output_path):
+    """Saves all points to a single GPKG file"""
     if gdf.empty:
-        print("Nenhum ponto para salvar")
+        print("No points to save")
         return False
-    
-    # Etapas críticas de processamento
-    gdf = padronizar_schema(gdf)
-    gdf = corrigir_geometrias(gdf)
-    
-    # Garantir tipos de dados consistentes
+
+    # Critical processing steps
+    gdf = standardise_schema(gdf)
+    gdf = fix_geometries(gdf)
+
+    # Ensure consistent data types
     for col in gdf.columns:
         if gdf[col].dtype == object:
             gdf[col] = gdf[col].astype(str)
-    
-    # Salvar em GPKG
+
+    # Save as GPKG
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    
+
     try:
         gdf.to_file(output_path, driver='GPKG', layer='mapillary_points')
-        print(f"Pontos salvos em {output_path}")
+        print(f"Points saved to {output_path}")
         return True
     except Exception as e:
-        print(f"Erro ao salvar GPKG: {e}")
-        # Backup em GeoJSON
+        print(f"Error saving GPKG: {e}")
+        # GeoJSON backup
         backup_path = output_path.with_suffix('.geojson')
         gdf.to_file(backup_path, driver='GeoJSON')
-        print(f"  → Backup salvo em {backup_path}")
+        print(f"  → Backup saved to {backup_path}")
         return False
