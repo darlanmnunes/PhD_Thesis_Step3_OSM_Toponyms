@@ -9,7 +9,7 @@ import torch
 from datetime import datetime
 from ultralytics import YOLO
 from tqdm import tqdm
-from tqdm.notebook import tqdm # Se estiver usando tqdm no notebook
+from tqdm.notebook import tqdm # When running tqdm inside a notebook
 
 
 # ====== Create Project Structure ======
@@ -68,7 +68,7 @@ def create_data_yaml(train_img, val_img, test_img, output_path, class_names=('wo
 
 def create_data_yaml_mixed(train_list, val_list, test_list, output_path, class_names=('text',)):
     """
-    Aceita LISTAS de diretórios para treinar/validar/testar (ex.: Mapillary + SVT).
+    Accepts LISTS of directories for training/validation/testing (e.g. Mapillary + SVT).
     """
     def _norm(x):
         return [os.path.abspath(p) for p in x]
@@ -104,7 +104,7 @@ def train_yolov12(
         project='yolov12/runs/',
         name='exp',
 
-        # Augmentations seguras para texto
+        # Text-safe augmentations
         hsv_h=0.015, hsv_s=0.7, hsv_v=0.4,
         flipud=0.0, fliplr=0.5,
         translate=0.08, scale=0.2, shear=0.0,
@@ -114,7 +114,7 @@ def train_yolov12(
     ):
     
     """
-    Treino YOLO (v11/v12 – API Ultralytics) com aug conservadoras para texto.
+    YOLO training (v11/v12, Ultralytics API) with conservative augmentations for text.
     """
     os.makedirs(project, exist_ok=True)
     model = YOLO(weights)  # Load pre-trained YOLOv12 model
@@ -150,13 +150,13 @@ def train_yolov12(
         val=True
     )
 
-    # ====== logging consistente ======
+    # ====== consistent logging ======
     log_path = os.path.join(project, 'logs', 'training_log.txt')
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     md = getattr(results, "results_dict", {}) or {}
     with open(log_path, 'a') as f:
         f.write(f"\n[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] run={name}\n")
-        # Tente várias chaves (mudam entre versões):
+        # Try several keys (they change between versions):
         keys_candidates = [
             'metrics/mAP50(B)', 'metrics/mAP50', 'metrics/mAP_0.5',
             'metrics/precision(B)', 'metrics/precision',
@@ -184,9 +184,9 @@ def predict_yolov12(
         chunk_size=256
     ):
     """
-    Predição com tqdm (útil no notebook), salvando imagens anotadas, txt e recortes.
+    Prediction with tqdm (handy in notebooks), saving annotated images, txt files and crops.
     """
-    # Normalizar device
+    # Normalise device
     if isinstance(device, str):
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu") if device in ['0', 'cuda', 'cuda:0'] else torch.device(device)
 
@@ -195,13 +195,13 @@ def predict_yolov12(
 
     print(f"[predict] weights={weights} | imgsz={img_size} | conf={conf_thres} | iou={iou_thres}")
 
-    # Lista de imagens
+    # List of images
     images = [os.path.join(source_images_dir, f)
               for f in os.listdir(source_images_dir)
               if f.lower().endswith(('.jpg','.jpeg','.png'))]
 
     all_results = []
-    for i in tqdm(range(0, len(images), chunk_size), desc="Inferência", unit="img"):
+    for i in tqdm(range(0, len(images), chunk_size), desc="Inference", unit="img"):
         chunk = images[i:i+chunk_size]
         r_chunk = model.predict(
             source=chunk,
@@ -219,7 +219,7 @@ def predict_yolov12(
         )
         all_results.extend(r_chunk)
 
-    print(f"[predict] concluído → {len(all_results)} resultados")
+    print(f"[predict] completed → {len(all_results)} results")
     return model, all_results
 
 # === EVALUATION ===
@@ -231,7 +231,7 @@ def evaluate_yolov12(
         project='yolov12/runs', name='eval'
     ):
     """
-    Avaliação no TEST (se definido) ou VAL (fallback).
+    Evaluation on TEST (if defined) or VAL (fallback).
     """
     if isinstance(device, str):
         device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu") if device in ['0', 'cuda', 'cuda:0'] else torch.device(device)
@@ -252,7 +252,7 @@ def evaluate_yolov12(
         conf=conf_thres,
         iou=iou_thres,
         workers=workers,
-        cache=cache,      # <── o cache="disk"
+        cache=cache,      # <── i.e. cache="disk"
         project=project,
         name=name
     )
@@ -261,13 +261,13 @@ def evaluate_yolov12(
 
 # ====== Main Execution ======
 def main(
-    # Caminhos (passe os absolutos ou relativos ao notebook)
+    # Paths (absolute or relative to the notebook)
     train_img_dir,
     val_img_dir,
     test_img_dir,
     data_yaml_path,
 
-    # Treino
+    # Training
     weights='yolo12x.pt',
     img_size=640,
     batch_size=8,
@@ -276,9 +276,9 @@ def main(
     workers=4,
     cache = 'disk',
 
-    # Predição/Avaliação
+    # Prediction/Evaluation
     do_predict=True,
-    predict_source_dir=None,   # se None, usa test_img_dir
+    predict_source_dir=None,   # if None, test_img_dir is used
     pred_conf=0.25,
     pred_iou=0.45,
     save_txt=True, save_img=True, save_crop=True,
@@ -293,14 +293,14 @@ def main(
     mosaic=0.1, mixup=0.0, close_mosaic=10,
 ):
     """
-    Chamado direto do notebook. 
-    Cria data.yaml (se não existir), treina, e (opcional) prediz/avalia com tqdm.
+    Called directly from the notebook.
+    Creates data.yaml (if missing), trains and (optionally) predicts/evaluates with tqdm.
     """
     # 1) data.yaml
     if not os.path.exists(data_yaml_path):
         create_data_yaml(train_img_dir, val_img_dir, test_img_dir, data_yaml_path, class_names=('words',))
 
-    # 2) Treino
+    # 2) Training
     model, results = train_yolov12(
         data_yaml=data_yaml_path,
         img_size=img_size,
@@ -318,14 +318,14 @@ def main(
         mosaic=mosaic, mixup=mixup, close_mosaic=close_mosaic
     )
 
-    # 3) Métricas do treino (robusto à variação de chaves)
+    # 3) Training metrics (robust to key changes)
     md = getattr(results, "results_dict", {}) or {}
     map50 = md.get('metrics/mAP50(B)', md.get('metrics/mAP50', md.get('metrics/mAP_0.5')))
     prec  = md.get('metrics/precision(B)', md.get('metrics/precision'))
     rec   = md.get('metrics/recall(B)', md.get('metrics/recall'))
     print(f"[train] mAP50={map50} | P={prec} | R={rec}")
 
-    # 4) Predição/Avaliação com tqdm
+    # 4) Prediction/Evaluation with tqdm
     metrics = None
     if do_predict:
         src = predict_source_dir or test_img_dir

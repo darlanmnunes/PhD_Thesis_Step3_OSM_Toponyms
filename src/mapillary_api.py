@@ -37,10 +37,10 @@ MAPPILARY_TOKEN = get_mapillary_token()
 # --- Specific codes to deal with the input data ---
 def meters_to_degrees(meters, latitude):
     """
-    Convert meters to degrees of latitude and longitude.
+    Convert metres to degrees of latitude and longitude.
 
     Parameters:
-        meters (float): The distance in meters.
+        meters (float): The distance in metres.
         latitude (float): The latitude in degrees.
 
     Returns:
@@ -59,7 +59,7 @@ def create_buffer_poi(gdf, dist):
 
     Parameters:
         gdf (GeoDataFrame): The GeoDataFrame containing the POIs.
-        dist (float): The distance in meters to create the buffers.
+        dist (float): The distance in metres to create the buffers.
 
     Returns:
         region_roi (GeoDataFrame): The GeoDataFrame containing the buffers around the POIs.
@@ -78,9 +78,9 @@ def create_buffer_poi(gdf, dist):
 
     return region_roi
 
-def visualizar_pontos_no_buffer(gdf, gdf_roi, output_path="map.html"):
+def visualise_points_in_buffer(gdf, gdf_roi, output_path="map.html"):
     """
-    Visualizes points within a buffer on a map using Folium library.
+    Visualises points within a buffer on a map using the Folium library.
 
     Args:
         gdf (GeoDataFrame): The GeoDataFrame containing the points to be visualized.
@@ -91,15 +91,15 @@ def visualizar_pontos_no_buffer(gdf, gdf_roi, output_path="map.html"):
         folium.Map: The Folium map object with the visualized points and buffers.
 
     Description:
-        This function creates a map centered on the median point of the data. It adds the points of interest to the map as markers and the buffers as GeoJSON objects. 
+        This function creates a map centred on the median point of the data. It adds the points of interest to the map as markers and the buffers as GeoJSON objects. 
         The map is then saved as an HTML file if the `output_path` parameter is provided.
     """
-    # Criar um mapa centrado no ponto médio dos dados
+    # Create a map centred on the mean point of the data
     centroid = gdf.unary_union.centroid
-    mapa = folium.Map(location=[centroid.y, centroid.x], zoom_start=15)
+    fmap = folium.Map(location=[centroid.y, centroid.x], zoom_start=15)
     
-    # Adicionar os pontos de interesse ao mapa
-    marker_cluster = MarkerCluster().add_to(mapa)
+    # Add the points of interest to the map
+    marker_cluster = MarkerCluster().add_to(fmap)
     for idx, row in gdf.iterrows():
         folium.Marker(
             location=[row.geometry.y, row.geometry.x],
@@ -107,15 +107,15 @@ def visualizar_pontos_no_buffer(gdf, gdf_roi, output_path="map.html"):
             icon=folium.Icon(color='blue', icon='info-sign')
         ).add_to(marker_cluster)
     
-    # Adicionar os buffers ao mapa (somente contornos externos)
+    # Add the buffers to the map (outer outlines only)
     for idx, row in gdf_roi.iterrows():
-        folium.GeoJson(row.geometry.__geo_interface__, style_function=lambda x: {'fillColor': 'none', 'color': 'red'}).add_to(mapa)
+        folium.GeoJson(row.geometry.__geo_interface__, style_function=lambda x: {'fillColor': 'none', 'color': 'red'}).add_to(fmap)
     
-    # Salvar o mapa em um arquivo HTML
-    #mapa.save(output_path)
-    #print(f"Mapa salvo em: {output_path}")
+    # Save the map to an HTML file
+    #fmap.save(output_path)
+    #print(f"Map saved to: {output_path}")
 
-    return mapa
+    return fmap
 
 
 # --- Specific codes to deal with Mapillary API ---
@@ -322,13 +322,13 @@ def get_mapillary_images_metadata(minLon, minLat, maxLon, maxLat, token=MAPPILAR
 
 def radius_to_degrees(radius,lat):
     """
-    Convert a radius in meters to degrees.  
+    Convert a radius in metres to degrees.  
     """
     return radius / (111320 * cos(lat * pi / 180))
 
 def degrees_to_radius(degrees, lat):
     """
-    Convert a radius in degrees to meters.  
+    Convert a radius in degrees to metres.  
     """
     return degrees * 111320 * cos(lat * pi / 180)
 
@@ -339,7 +339,7 @@ def get_bounding_box(lon, lat, radius):
     Parameters:
         lon (float): The longitude of the center of the bounding box.
         lat (float): The latitude of the center of the bounding box.
-        radius (float): The radius of the bounding box in meters.
+        radius (float): The radius of the bounding box in metres.
 
     Returns: 
         tuple: A tuple containing the minimum and maximum longitude and latitude of the bounding box.
@@ -414,15 +414,15 @@ def download_all_pictures_from_gdf(gdf, outfolderpath,id_field='id',url_field='t
             picture_id = getattr(row, id_field)
             url = getattr(row, url_field)
 
-            # Formatar o caminho de saída para a imagem
+            # Build the output path for the image
             image_path = os.path.join(outfolderpath, study_case, f"{picture_id}.jpg")
 
-            # Verificar se a imagem já existe
+            # Check whether the image already exists
             if not os.path.exists(image_path):
-                # Fazer o download da imagem
+                # Download the image
                 download_mapillary_image(url, image_path)
             else:
-                print(f"Imagem já existe: {image_path}")
+                print(f"Image already exists: {image_path}")
 
         except Exception as e:
             print('error:', e)
@@ -582,30 +582,30 @@ def process_mapillary_data(gdf_roi, base_path):
         case = row['study_case']
         buffer_bbox = row.geometry.bounds
         
-        # Formatar o caminho de saída para os arquivos
+        # Build the output paths for the files
         metadata_outpath = os.path.join(base_path, case, f'{case}_metadata.json')
         geojson_outpath = os.path.join(base_path, case, f'{case}_metadata.geojson')
 
         try:
-            # Chamar a função para obter os metadados do Mapillary
+            # Retrieve the Mapillary metadata
             mappillary_md = get_mapillary_images_metadata(*buffer_bbox, outpath=metadata_outpath)
 
-            # Chamar a função para converter os dados do Mapillary para GeoDataFrame
+            # Convert the Mapillary data to a GeoDataFrame
             mappillary_md_gdf = mapillary_data_to_gdf(mappillary_md, outpath=metadata_outpath)
 
             if not mappillary_md_gdf.empty:
-                # Adicionar o campo 'study_case' ao GeoDataFrame de metadados
+                # Add the 'study_case' field to the metadata GeoDataFrame
                 mappillary_md_gdf['study_case'] = case
 
-                # Salvar o GeoDataFrame em GeoJSON
+                # Save the GeoDataFrame as GeoJSON
                 mappillary_md_gdf.to_file(geojson_outpath, driver='GeoJSON')
 
-                print(f"Processado {case}")
+                print(f"Processed {case}")
             else:
-                print(f"Nenhum dado encontrado para {case}")
+                print(f"No data found for {case}")
         
         except Exception as e:
-            print(f"Erro ao processar {case}: {e}")
+            print(f"Error processing {case}: {e}")
 
     return mappillary_md_gdf
 
@@ -622,17 +622,17 @@ def scan_images_and_save_to_csv(outfolderpath, output_csv_path):
     """
     image_data = []
 
-    # Percorre todos os diretórios e arquivos em outfolderpath
+    # Walk through every directory and file in outfolderpath
     for root, dirs, files in os.walk(outfolderpath):
         for file in files:
             if file.endswith('.jpg'):
-                image_id = os.path.splitext(file)[0]  # Extrai o id do nome do arquivo (sem extensão)
+                image_id = os.path.splitext(file)[0]  # Extract the id from the file name (without extension)
                 full_path = os.path.join(root, file)
                 image_data.append({'id': image_id, 'path': full_path})
     
-    # Cria um DataFrame a partir dos dados da imagem
+    # Build a DataFrame from the image data
     df = pd.DataFrame(image_data)
     
-    # Salva o DataFrame em um arquivo CSV
+    # Save the DataFrame to a CSV file
     df.to_csv(output_csv_path, index=False)
-    print(f"CSV salvo em: {output_csv_path}")
+    print(f"CSV saved to: {output_csv_path}")

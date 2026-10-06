@@ -1,23 +1,24 @@
 # -*- coding: utf-8 -*-
-# módulo processar_com_overpass.py
-"""Função para processar células com a API Overpass, filtrando por classes e tags
-e retornando as features encontradas. Utiliza a biblioteca requests para fazer
-requisições HTTP e pandas para manipulação de dados.
+# module process_with_overpass.py
+"""Function to process grid cells with the Overpass API, filtering by classes and tags
+and returning the features found. Uses the requests library for HTTP
+requests and pandas for data handling.
 """
 
 import requests
 import pandas as pd
 from shapely.geometry import shape, box, Point, mapping
 
-def processar_com_overpass(cell_row, classe_et_edgv_to_tags, log_mensagem, log_path):
+def process_with_overpass(cell_row, edgv_class_to_tags, log_message, log_path):
     try:
-        id_celula = cell_row["id"]
-        print(f"[ENTROU] processar_com_overpass para célula {id_celula}")
+        cell_id = cell_row["id"]
+        print(f"[ENTERED] process_with_overpass for cell {cell_id}")
         bbox = cell_row.geometry.bounds
-        features_resultantes = []
+        resulting_features = []
 
-        for classe, tags in classe_et_edgv_to_tags.items():
-            ratio_col = f"step1_consolidado_{classe}_name_ratio"
+        for edgv_class, tags in edgv_class_to_tags.items():
+            # Column name follows the attribute schema produced by JN1/JN2
+            ratio_col = f"step1_consolidado_{edgv_class}_name_ratio"
             if pd.isna(cell_row.get(ratio_col)) or cell_row[ratio_col] <= 0:
                 continue
 
@@ -32,17 +33,17 @@ def processar_com_overpass(cell_row, classe_et_edgv_to_tags, log_mensagem, log_p
                 out body geom;
                 """
 
-                print(f"[DEBUG] Célula ID: {id_celula}, Classe: {classe}, Tag={tag}, Value={value}")
-                print(f"[DEBUG] Query Overpass:\n{query}")
+                print(f"[DEBUG] Cell ID: {cell_id}, Class: {edgv_class}, Tag={tag}, Value={value}")
+                print(f"[DEBUG] Overpass query:\n{query}")
 
                 response = requests.post("http://overpass-api.de/api/interpreter", data={"data": query})
                 print(f"[DEBUG] Status code: {response.status_code}")
                 response.raise_for_status()
-                dados = response.json()
-                elementos = dados.get("elements", [])
-                print(f"[DEBUG] Total elementos retornados: {len(elementos)}")
+                data = response.json()
+                elements = data.get("elements", [])
+                print(f"[DEBUG] Total elements returned: {len(elements)}")
 
-                for el in elementos:
+                for el in elements:
                     if "geometry" not in el and el.get("type") != "node":
                         continue
 
@@ -52,25 +53,27 @@ def processar_com_overpass(cell_row, classe_et_edgv_to_tags, log_mensagem, log_p
                         coords = [(pt["lon"], pt["lat"]) for pt in el["geometry"]]
                         geom = shape({"type": "LineString", "coordinates": coords}).centroid
 
+                    # Output attribute names ("id_celula" = cell ID, "classe" = EDGV class)
+                    # are kept for compatibility with the published datasets
                     props_clean = {
-                        "id_celula": id_celula,
-                        "classe": classe,
+                        "id_celula": cell_id,
+                        "classe": edgv_class,
                         "tag": tag,
                         "value": value,
                         **{k: el[k] for k in el if k not in {"geometry", "lat", "lon"} and k != "tags"},
                         **el.get("tags", {})
                     }
 
-                    features_resultantes.append({
+                    resulting_features.append({
                         "type": "Feature",
                         "geometry": mapping(geom),
                         "properties": props_clean
                     })
 
-        print(f"[SAIU] {len(features_resultantes)} features encontradas para célula {id_celula}")
-        return features_resultantes
+        print(f"[EXITED] {len(resulting_features)} features found for cell {cell_id}")
+        return resulting_features
 
     except Exception as e:
-        print(f"[ERRO THREAD] {e}")
-        log_mensagem(log_path, "thread", f"[ERRO] {e}")
+        print(f"[THREAD ERROR] {e}")
+        log_message(log_path, "thread", f"[ERROR] {e}")
         return []
