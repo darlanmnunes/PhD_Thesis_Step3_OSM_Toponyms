@@ -1,6 +1,6 @@
-# Integrating Toponymic Databases: A Hybrid Approach for Enriching Official Data with Collaborative OpenStreetMap Toponyms and Street-Level Imagery
+# Bridging authoritative and collaborative toponyms: A hybrid approach to enriching urban toponymic data with OpenStreetMap
 
-This repository contains the code, input data and main results supporting the paper ***"Integrating Toponymic Databases: A Hybrid Approach for Enriching Official Data with Collaborative OpenStreetMap Toponyms and Street-Level Imagery"*** (under review).
+This repository contains the code, input data and main results supporting the paper ***"Bridging authoritative and collaborative toponyms: A hybrid approach to enriching urban toponymic data with OpenStreetMap"*** (under review).
 
 The work proposes an automated, open-source and hybrid workflow that combines **intrinsic indicators derived from the OpenStreetMap (OSM) edit history** with **evidence extracted from street-level imagery (SLI)** to prioritise, validate and integrate collaborative toponyms into an official geospatial database. The final product is an **Enriched Geospatial Database of Toponyms (EGDT)**.
 
@@ -149,4 +149,4 @@ Code released under the [MIT Licence](LICENSE). OSM data © OpenStreetMap contri
 
 ## Citation
 
-Authors (2025). *Integrating Toponymic Databases: A Hybrid Approach for Enriching Official Data with Collaborative OpenStreetMap Toponyms and Street-Level Imagery*. Under review.
+Authors (2025). *Bridging authoritative and collaborative toponyms: A hybrid approach to enriching urban toponymic data with OpenStreetMap*. Under review.
