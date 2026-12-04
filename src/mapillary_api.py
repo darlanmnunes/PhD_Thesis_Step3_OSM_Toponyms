@@ -12,6 +12,7 @@ import pandas as pd
 import mercantile
 import folium
 from folium.plugins import MarkerCluster
+from src.basemaps import add_openfreemap_basemaps
 from shapely import Point,box
 from math import cos, pi
 from time import sleep
@@ -96,7 +97,8 @@ def visualise_points_in_buffer(gdf, gdf_roi, output_path="map.html"):
     """
     # Create a map centred on the mean point of the data
     centroid = gdf.unary_union.centroid
-    fmap = folium.Map(location=[centroid.y, centroid.x], zoom_start=15)
+    fmap = folium.Map(location=[centroid.y, centroid.x], zoom_start=15, tiles=None)
+    add_openfreemap_basemaps(fmap, styles=("liberty", "positron"))
     
     # Add the points of interest to the map
     marker_cluster = MarkerCluster().add_to(fmap)

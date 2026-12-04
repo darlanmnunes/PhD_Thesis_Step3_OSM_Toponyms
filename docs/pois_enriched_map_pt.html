@@ -13,6 +13,9 @@
     <style>html, body {width: 100%;height: 100%;margin: 0;padding: 0;}</style>
     <style>#map {position:absolute;top:0;bottom:0;right:0;left:0;}</style>
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
@@ -63,6 +66,7 @@
                     center: [-19.907670948086004, -43.95757353045915],
                     crs: L.CRS.EPSG3857,
                     zoom: 12,
+                    maxZoom: 19,
                     zoomControl: true,
                     preferCanvas: false,
                 }
@@ -73,19 +77,10 @@
 
         
     
-            var tile_layer_43465dffe3e2864a866f00379221c016 = L.tileLayer(
-                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                {"attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors", "detectRetina": false, "maxNativeZoom": 19, "maxZoom": 19, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
-            );
+            var tile_layer_43465dffe3e2864a866f00379221c016 = L.maplibreGL({"style": "https://tiles.openfreemap.org/styles/liberty", "attribution": "<a href=\"https://openfreemap.org\" target=\"_blank\">OpenFreeMap</a> &copy; <a href=\"https://www.openmaptiles.org/\" target=\"_blank\">OpenMapTiles</a> Data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">OpenStreetMap</a>"});
         
     
-            tile_layer_43465dffe3e2864a866f00379221c016.addTo(map_352a6872f75d95506c7f0aadf56ea511);
-        
-    
-            var tile_layer_fc5cb9fe48823e8b223134b893db6aa9 = L.tileLayer(
-                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png",
-                {"attribution": "CartoDB", "detectRetina": false, "maxNativeZoom": 18, "maxZoom": 18, "minZoom": 0, "noWrap": false, "opacity": 1, "subdomains": "abc", "tms": false}
-            );
+            var tile_layer_fc5cb9fe48823e8b223134b893db6aa9 = L.maplibreGL({"style": "https://tiles.openfreemap.org/styles/positron", "attribution": "<a href=\"https://openfreemap.org\" target=\"_blank\">OpenFreeMap</a> &copy; <a href=\"https://www.openmaptiles.org/\" target=\"_blank\">OpenMapTiles</a> Data from <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">OpenStreetMap</a>"});
         
     
             tile_layer_fc5cb9fe48823e8b223134b893db6aa9.addTo(map_352a6872f75d95506c7f0aadf56ea511);
@@ -22879,8 +22874,8 @@
     
             var layer_control_d067e0d35eec99c67d5a970dd721edad_layers = {
                 base_layers : {
-                    "openstreetmap" : tile_layer_43465dffe3e2864a866f00379221c016,
-                    "CartoDB light" : tile_layer_fc5cb9fe48823e8b223134b893db6aa9,
+                    "OpenFreeMap Positron (claro)" : tile_layer_fc5cb9fe48823e8b223134b893db6aa9,
+                    "OpenFreeMap Liberty (estilo OSM)" : tile_layer_43465dffe3e2864a866f00379221c016,
                 },
                 overlays :  {
                     "POIs" : marker_cluster_9e9a9ca0812c5176439dbd18e9ddc06a,
@@ -22891,13 +22886,9 @@
                 layer_control_d067e0d35eec99c67d5a970dd721edad_layers.overlays,
                 {"autoZIndex": true, "collapsed": true, "position": "topright"}
             ).addTo(map_352a6872f75d95506c7f0aadf56ea511);
-
         
     
-            tile_layer_43465dffe3e2864a866f00379221c016.addTo(map_352a6872f75d95506c7f0aadf56ea511);
-        
-    
-            tile_layer_fc5cb9fe48823e8b223134b893db6aa9.addTo(map_352a6872f75d95506c7f0aadf56ea511);
+            
         
     
             marker_cluster_9e9a9ca0812c5176439dbd18e9ddc06a.addTo(map_352a6872f75d95506c7f0aadf56ea511);

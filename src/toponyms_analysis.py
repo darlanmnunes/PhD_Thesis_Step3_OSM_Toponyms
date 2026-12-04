@@ -14,6 +14,7 @@ import pandas as pd
 import geopandas as gpd
 import seaborn as sns
 import folium
+from src.basemaps import add_openfreemap_basemaps
 import Levenshtein
 import matplotlib.pyplot as plt
 from shapely import wkt
@@ -62,7 +63,8 @@ def plot_filtered_data(gdf,centroid_coords):
     """
 
     #initiate the map
-    m = folium.Map(location=centroid_coords, tiles='OpenStreetMap', zoom_start=14)
+    m = folium.Map(location=centroid_coords, tiles=None, zoom_start=14)
+    add_openfreemap_basemaps(m, styles=("liberty", "positron"))
 
     #add the filtered GeoDataFrame as a GeoJSON layer
     folium.GeoJson(

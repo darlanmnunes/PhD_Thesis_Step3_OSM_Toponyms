@@ -56,6 +56,7 @@ Reusable functions are in `src/`:
 | `txt_detect_Yv12_keras_ocr.py` | YOLOv12 text detection followed by Keras-OCR recognition |
 | `toponyms_analysis.py` | Text normalisation, Levenshtein metrics, weighted similarity and ICTVAE |
 | `check_pytorch_cuda_support.py` | Quick check of the PyTorch/CUDA set-up |
+| `basemaps.py` | OpenFreeMap vector basemaps (Positron and Liberty) for the Folium maps |
 
 ## Validation criteria
 
@@ -135,6 +136,8 @@ Results produced by `JN8` and stored in `results/10_enriched_toponymic_database/
 ## Interactive map
 
 The map is published with GitHub Pages from the `docs/` folder, in English (`pois_enriched_map.html`, the version used in the paper) and Portuguese (`pois_enriched_map_pt.html`). Each page has a button to switch language, and `docs/index.html` links to both.
+
+Basemaps come from [OpenFreeMap](https://openfreemap.org/) (OpenStreetMap data, no API key), rendered with MapLibre GL; the *Positron* (light) and *Liberty* (OpenStreetMap style) styles can be switched in the layer control.
 
 To regenerate the English map, run the Folium cell (v3) at the end of `JN8`; the Portuguese page is a translated copy of it (labels and categorical values only).
 
