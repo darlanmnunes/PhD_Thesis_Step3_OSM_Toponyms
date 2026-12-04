@@ -15,7 +15,7 @@ The work proposes an automated, open-source and hybrid workflow that combines **
 
 ## Workflow
 
-![Open-source framework applying the hybrid methodology for the validation of OSM toponyms using SLI](utils/paper04_flowchart_v3.png)
+![Open-source framework applying the hybrid methodology for the validation of OSM toponyms using SLI](utils/Fig1_Flowchart.png)
 
 *Flowchart of the proposed framework.*
 
