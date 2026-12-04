@@ -4,7 +4,7 @@ This repository contains the code, input data and main results supporting the pa
 
 The work proposes an automated, open-source and hybrid workflow that combines **intrinsic indicators derived from the OpenStreetMap (OSM) edit history** with **evidence extracted from street-level imagery (SLI)** to prioritise, validate and integrate collaborative toponyms into an official geospatial database. The final product is an **Enriched Geospatial Database of Toponyms (EGDT)**.
 
-**Interactive EGDT map:** [English](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map.html) · [Português](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map_pt.html)
+**Interactive EGDT map:** [English](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map.html) | [Português](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map_pt.html)
 
 ## Aims
 
