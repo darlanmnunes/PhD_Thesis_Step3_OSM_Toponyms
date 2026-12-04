@@ -4,7 +4,7 @@ This repository contains the code, input data and main results supporting the pa
 
 The work proposes an automated, open-source and hybrid workflow that combines **intrinsic indicators derived from the OpenStreetMap (OSM) edit history** with **evidence extracted from street-level imagery (SLI)** to prioritise, validate and integrate collaborative toponyms into an official geospatial database. The final product is an **Enriched Geospatial Database of Toponyms (EGDT)**.
 
-**[Open the interactive EGDT map](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map.html)**
+**Interactive EGDT map:** [English](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map.html) · [Português](https://darlanmnunes.github.io/PhD_Thesis_Step3_OSM_Toponyms/pois_enriched_map_pt.html)
 
 ## Aims
 
@@ -15,7 +15,7 @@ The work proposes an automated, open-source and hybrid workflow that combines **
 
 ## Workflow
 
-![Open-source framework applying the hybrid methodology for the validation of OSM toponyms using SLI](utils/paper04_flowchart_v3.png)
+![Open-source framework applying the hybrid methodology for the validation of OSM toponyms using SLI](utils/Fig1_Flowchart.png)
 
 *Flowchart of the proposed framework.*
 
@@ -89,7 +89,6 @@ Results produced by `JN8` and stored in `results/10_enriched_toponymic_database/
 | `osm_pois_bhgeo.gpkg` | OSM POIs with all OSM tags and the nearest official name |
 | `bdget_resumos.csv` | Summary per class (validated POIs, candidates for inclusion, names to reconcile, etc.) |
 | `fig_cobertura_oficial_vs_ganho__valid__abs.png` | Official coverage versus potential gain per class |
-| `docs/` | Interactive Folium map published on GitHub Pages |
 
 > *BDGET* is the Portuguese acronym of the EGDT (*Base de Dados Geoespacial Enriquecida de Topônimos*). File names and attribute names were kept in their original form so that the published datasets remain consistent with the code.
 
@@ -135,9 +134,11 @@ Results produced by `JN8` and stored in `results/10_enriched_toponymic_database/
 
 ## Interactive map
 
-The map in `results/10_enriched_toponymic_database/docs/` is published by the workflow `.github/workflows/deploy-html.yml`. To regenerate it, run the Folium cell (v3) at the end of `JN8`.
+The map is published with GitHub Pages from the `docs/` folder, in English (`pois_enriched_map.html`, the version used in the paper) and Portuguese (`pois_enriched_map_pt.html`). Each page has a button to switch language, and `docs/index.html` links to both.
 
-For the deployment to work, the repository must be set to **Settings → Pages → Build and deployment → Source: GitHub Actions**. The workflow runs on every push to `main` that changes the `docs/` folder and can also be started manually from the *Actions* tab.
+To regenerate the English map, run the Folium cell (v3) at the end of `JN8`; the Portuguese page is a translated copy of it (labels and categorical values only).
+
+GitHub Pages is configured in **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/docs`.
 
 ## Licence
 
